@@ -9,6 +9,15 @@ A teardown is not a description. It is a table of measurements taken from decode
 
 Use this when someone supplies a reference ("make it feel like this", "how did they do this transition", "break this down before we shoot") or when planning a piece whose budget is one reference.
 
+## Global rules
+
+- **Canvas and rate:** read them from the reference. Any build spec this skill produces must state its own canvas and fps explicitly, not assume one.
+- **Seams:** if the spec has scenes, it must state the rule — the last frame of a scene is the first frame of the next, verified by pixel-diff. If the piece is one continuous world or one render, say "no seams by construction".
+- **Motion:** every move in the spec is named as an easing curve, never left as "smooth" or "fast".
+- **The end:** the spec must end bright — no fade, no dim, no dark end.
+- **Arabic:** text animates per word, never per letter. Flag any per-letter style as Latin-only.
+- **Audio:** nothing loud; sound effects stay clearly audible under the voice.
+
 ## 1. What a complete teardown contains
 
 1. **Spec sheet** — container, codec, resolution, fps, frame count, duration, audio format/channels/sample rate.

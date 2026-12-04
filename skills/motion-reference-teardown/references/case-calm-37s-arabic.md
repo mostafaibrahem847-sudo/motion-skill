@@ -31,7 +31,7 @@ Specs: 720x1280, h264, 30 fps, 1128 frames (37.6 s). Audio is mono AAC 48 kHz an
 | 18 | 871-935 | Burgundy circle wipe. "تبي تتعلم كيف؟" with cream box "اكتب" holding "موشن" (f928-935). | |
 | 19 | 937-1034 | Transition to teal. "تبي إعلانك كذا؟ فريقنا يسويه لك" and a cream "كلمني" button (f1034). | |
 | 20 | 1038-1072 | Pan to cream. Dark "ب" appears. Cursor docks into its dot (f1069-1072). | Becomes the logo dot. |
-| 21 | 1072-1128 | End card: logo ب, "@buildbyaziz", "عزيز | أبني لك بالذكاء الاصطناعي". Static from about f1081 (last 2 s, frame diff about 0.8). | Is the logo. |
+| 21 | 1072-1128 | End card: logo letter, an account handle, and a one-line creator credit (names removed). Static from about f1081 (last 2 s, frame diff about 0.8). | Is the logo. |
 
 Pacing: about 17 active segments. Most are 20-45 frames (0.7-1.5 s). Holds between them are 0.5-3 s (longest: f338-420 and f636-725).
 

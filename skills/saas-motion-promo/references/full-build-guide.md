@@ -1,6 +1,6 @@
 ---
 name: saas-skill
-description: Build a continuous 1:1 motion-graphics SaaS product promo (1080x1080, 60fps, 8 scenes) with shape-driven scene handoffs, a named easing vocabulary, a VO + SFX + music audio chain, a product-adaptation guide and a pre-send checklist. Use when the brief is a platform or SaaS explainer video built as one continuous timeline, using the house technique vocabulary and the 20-curve easing library.
+description: Build a continuous 1:1 motion-graphics SaaS product promo (1080x1080, 60fps, 8 scenes) with shape-driven scene handoffs, a named easing vocabulary, a VO + SFX + music audio chain, a product-adaptation guide and a pre-send checklist. Use when the brief is a platform or SaaS explainer video built as one continuous timeline, using the house technique vocabulary and the 21-curve easing library.
 ---
 
 # SaaS promo: reusable build skill
@@ -13,7 +13,7 @@ The quality bar is a measured recreation of the Samsung idiom: measured values a
 
 | # | Archetype | What it shows | Generic UI it needs |
 |---|---|---|---|
-| 1 | Idea type-on | the core action begins as one phrase | headline word typed in letter by letter (#56) |
+| 1 | Idea type-on | the core action begins as one phrase | headline word typed letter by letter (type-on) |
 | 2 | Composer and publish | the user creates and ships the core object | composer card, avatar, settings row, toolbar icons, primary button, confirmation chip |
 | 3 | Product-card ring and tunnel | the product's feature set, around the hero | 7 feature cards 204x204 on a ring, hero logo at centre |
 | 4 | Reach over a map | where it travels, and how far | dot world map, origin dot, destination arcs, usage counter, dot sphere |
@@ -66,13 +66,13 @@ Total: N = 1980 frames = 33.0 s.
 
 ## 2. Easing vocabulary
 
-The house 20-curve library: Linear, Sine In-Out, Quad In, Quad Out, Quad In-Out, Cubic In, Cubic Out, Cubic In-Out, Quart Out, Quint Out, Expo In, Expo Out, Circ In, Circ Out, Back In, Back Out, Back In-Out, Elastic Out, Bounce Out, Spring (Soft), Spring (Bouncy). (The library lists these; the renderer implements the ones the build used.)
+The house 21-curve library (the list has 21 entries; the old label said 20): Linear, Sine In-Out, Quad In, Quad Out, Quad In-Out, Cubic In, Cubic Out, Cubic In-Out, Quart Out, Quint Out, Expo In, Expo Out, Circ In, Circ Out, Back In, Back Out, Back In-Out, Elastic Out, Bounce Out, Spring (Soft), Spring (Bouncy). (The library lists these; the renderer implements the ones the build used.)
 
 Implemented in code (all clamp t to 0..1): `sine_inout`, `quad_in`, `quad_out`, `quad_inout`, `cubic_in`, `cubic_out`, `cubic_inout`, `quart_out`, `expo_in`, `expo_out`, `back_out` (c1 = 1.70158), plus `counter_curve` (see 3.6).
 
 Rules:
-- Name the curve on every beat in the report. Flag any curve outside the 20.
-- `counter_curve` is a measured Samsung monotone cubic (Fritsch-Carlson), not one of the 20. Flag it each time.
+- Name the curve on every beat in the report. Flag any curve outside the 21. Two fall outside it: the quartic orbit ramp and the inverted Expo Out beat pulse. Smootherstep (`t*t*t*(t*(6*t-15)+10)`) belongs to the card-montage skill's own library and is not used here. If a build borrows it for wash or mask transitions, flag it.
+- `counter_curve` is a measured Samsung monotone cubic (Fritsch-Carlson), outside the 21 too. Flag it each time.
 - `bump(u)` = Sine In-Out up then down (0 to 1 to 0), used for glow pulses.
 
 Beat table (curve, frames at 60 fps):
@@ -83,7 +83,7 @@ Beat table (curve, frames at 60 fps):
 | S1 push, S2 pullback, S2 reading push | Cubic In-Out | 78 / 40 / 78 |
 | S1 word travels stage to field | Cubic In-Out | 36 (f180-216) |
 | S2 composer card arrival (scale 0.92 to 1, rise 40px) | Expo Out | 26 |
-| S2 piece pops (avatar, icons, publish button, confirmation chip) | Back Out (tiny overshoot, #31) | 10, icons 3f stagger |
+| S2 piece pops (avatar, icons, publish button, confirmation chip) | Back Out (tiny overshoot) | 10, icons 3f stagger |
 | S2 settings row (e.g. audience) | Quad Out | 8 |
 | S2 divider draw-on | Quad Out | 16 |
 | S2 mouse travel f330-360 | Cubic In-Out | 30, arc |
@@ -110,8 +110,8 @@ Beat table (curve, frames at 60 fps):
 | S7 answer bubble to circle | Cubic In-Out | 30 |
 | S7 question bubble to face; assistant avatar to satellite | Cubic In-Out | 28 (avatar 2f delay) |
 | S7 spark dots collapse | Cubic In-Out | 26, 10f stagger |
-| S7 beat pulse | Expo Out decay (inverted), 1 - expo_out | 30 per beat |
-| S7 orbit speed ramp | Cubic In-style (quartic ramp), u150 to u230 | 80 |
+| S7 beat pulse | Expo Out decay (inverted, outside the 21), 1 - expo_out | 30 per beat |
+| S7 orbit speed ramp | Cubic In-style (quartic ramp, outside the 21), u150 to u230 | 80 |
 | S8 gather | Cubic In-Out | 44 |
 | S8 logo grows | Expo Out | 34 |
 | S8 ripple | Quad Out expand, Sine In-Out falloff | 56 |
@@ -127,23 +127,23 @@ Beat table (curve, frames at 60 fps):
 - UI tokens (example, taken from the first product's public design docs): surface `#16181C`, divider `#2F3336`, secondary `#71767B`, accent blue `#1D9BF0`, success green `#00BA7C`, button text `#0F1419`. Font: Inter (Display Bold/SemiBold, Regular, Medium). Replace the accent and surface with the new product's tokens.
 - Fixed top-centre product logo from scene 4 (f678) to the end: cy = 78, scale 0.42, entrance Expo Out 24f from scale 0.6 and 24 px low, opacity Sine In-Out 10f, then a small Sine drift (about 1.2 px in x, 1.5 px in y) so it never sits dead. Never remove it. It is not pulled in the scene 8 gather.
 
-### 3.2 Scenes 1 and 2: type-on (#56), stagger (#32), tiny overshoot (#31), button press
-- Type-on: the headline phrase lands one letter per 2f from f12, each letter rising 8f (Quad Out settle). Cursor blink.
+### 3.2 Scenes 1 and 2: type-on, stagger, tiny overshoot, button press
+- Type-on: the headline phrase lands one letter per 2f from f12, each letter rising 8f (Quad Out settle). Cursor blink. **Latin-only:** per-letter landing breaks the joining of Arabic or any connected script; for Arabic, reveal the whole word at once.
 - Composer card: Expo Out arrival 26f from scale 0.92, rise 40 px. Pieces assemble in order: avatar pop f188, settings row f194 (e.g. audience), divider draw-on f200, toolbar icons f206 (3f stagger, 6 icons), primary button f218.
 - Press: a dot travels f330-360 in an arc (Cubic In-Out), press f362-368 scales the button to 0.95 (Quad Out), release back (Back Out), confirmation chip pops f372, the card flies out f390 (28f, to 3.45x full-frame coverage).
-- **One perspective tilt only (#31 reference), used in scene 3.** Do not add another anywhere.
+- **One perspective tilt only (a small overshoot that settles), used in scene 3.** Do not add another anywhere.
 
 ### 3.3 Scene 3: product-card ring (constellation) and tunnel
 - Ring radius 342, 8 slots at 45 degree steps (slot 0 = hero at the left, features at 225 down to 135). Feature cards 204x204 (7 product modules; each: icon, title, 2-3 skeleton lines in the product's tokens).
 - Cards fly in from f444 with 2f stagger by rank, then the whole ring orbits 105 degrees (Sine In-Out, 126f), with a camera push 1.05x (Cubic In-Out 78f from f492). The centre logo fades up from f424 (Sine In-Out opacity 24f, Cubic Out scale 0.90 to 1).
 - At the end the ring cards exit radially (Cubic In, 12f), starting on scene 3's last frame, which is the seam into scene 4.
 
-### 3.4 Scene 4: dot map, dot sphere (#67), usage counter, arcs
+### 3.4 Scene 4: dot map, dot sphere, usage counter, arcs
 - World as a dot field on a true equirectangular grid (lat 84 to -58, map 1010x400 at centre y 486). 3,985 dots (`DOT_MAP`: map position, unit vector, longitude fraction, distance).
 - The logo shrinks into the origin dot (Cubic In-Out 20f; first build: lon 31.24, lat 30.04). Origin dot pulses once.
 - Arcs: great-circle draw-on from the origin to 12 destinations (Cubic In-Out 16f, 2f stagger), destinations pop (Back Out 8f), arcs dissolve as the sphere closes. Use real destinations only.
 - Counter (e.g. "3.2M"): odometer columns (`odometer_col`) driven by the measured `counter_curve` over 70f from f716. The curve plateaus at 0.99, so normalise so the value lands exactly on the target.
-- Dot sphere (#67): dots rotate from map to sphere, Cubic In-Out 34f per dot starting f790, stagger by longitude. Sphere centre (540, 470), radius 268, perspective K 0.18, axis tilt 14 degrees, rotation 300f per revolution (5 s).
+- Dot sphere: dots rotate from map to sphere, Cubic In-Out 34f per dot starting f790, stagger by longitude. Sphere centre (540, 470), radius 268, perspective K 0.18, axis tilt 14 degrees, rotation 300f per revolution (5 s).
 
 ### 3.5 Scene 5: notification feed cascade and dot-bell morph
 - Dots morph sphere to bell (Cubic In-Out 34f, 12f stagger by longitude). Bell centre (540, 278), scale 0.85, pivot (200, 64), shake from a decaying sine (9 degrees, exp(-3.4u), 3 Hz).
@@ -152,23 +152,23 @@ Beat table (curve, frames at 60 fps):
 
 ### 3.6 Scene 6: in-product assistant chat
 - Dots morph bell to the assistant's spark mark (Cubic In-Out 34f, 12f stagger). Sent bubble in the accent colour, received bubble in the divider tone. Chat margins 150 px each side.
-- The question types at 2.4f per character from u = 40 (#56). First build's question: a "why did one thing go this far?" style line.
+- The question types at 2.4f per character from u = 40 (type-on). **Latin-only:** typing per character is not safe for Arabic, where the word must appear as a whole. First build's question: a "why did one thing go this far?" style line.
 - Assistant avatar pops with its first beat (Back Out 10f); typing dots (Sine In-Out, 4f stagger); answer lines rise word by word (Quart Out 10f, 2f stagger per word), 4 lines at u 136/154/172/190. One key word gets a soft bloom (accent glow, Gaussian blur 24 px).
 - Use a licensed or self-drawn mark for the assistant; note trademarks.
 
-### 3.7 Scene 7: live room circle with orbiting user faces (#70), bars (#107)
+### 3.7 Scene 7: live room circle with orbiting user faces (orbit), bars (self-drawing chart)
 - The answer bubble morphs into a 330 px circle at (540, 570) (Cubic In-Out 30f); the question bubble becomes a user-face satellite, the assistant avatar becomes a satellite (Cubic In-Out 28f, 2f delay), the spark dots collapse to the centre (Cubic In-Out 26f, 10f stagger).
-- Orbiting satellites (#70): 10 satellites on 3 ellipses (a, b, psi, period): (395, 105, -14, 420f), (330, 170, 32, -330f), (270, 235, -70, 520f). Faces 96 px, depth scale 0.82 to 1.15, depth fog up to 0.42. Orbit speed ramps to about 2.2x from u150 to u230 (quartic ramp).
-- Bars (#107 Self-Drawing Charts): 9 bars, width 16, gap 11, max height 190, grow from the collapse point (Cubic Out 20f, 3f stagger), dance on the beat (BEAT = 30f, kick = 1 - expo_out) from u40.
+- Orbiting satellites (orbit): 10 satellites on 3 ellipses (a, b, psi, period): (395, 105, -14, 420f), (330, 170, 32, -330f), (270, 235, -70, 520f). Faces 96 px, depth scale 0.82 to 1.15, depth fog up to 0.42. Orbit speed ramps to about 2.2x from u150 to u230 (quartic ramp, outside the 21).
+- Bars (self-drawing chart): 9 bars, width 16, gap 11, max height 190, grow from the collapse point (Cubic Out 20f, 3f stagger), dance on the beat (BEAT = 30f, kick = 1 - expo_out) from u40.
 - The picture beat is 120 BPM (30f). The music is stretched to match it; never retime the picture to the music.
 
-### 3.8 Scene 8: gather and logo (#50 reversed, #78, #87, #14)
+### 3.8 Scene 8: gather and logo (collapse-to-black reversed, grid ripple, light sweep, final hold)
 Local clock `u8 = f - 1709`; u8 = 0 is scene 7's last frame, rendered by `render_s7` itself.
-- Gather (#50 Collapse to Black, reversed): take the scene 7 frame minus the background as a signed delta, pull it toward (540, 570) by scale `s = 1 - cubic_inout(u8/44)`, with a 16-sample radial zoom blur whose length peaks mid-travel (`v = 1.6 sin(pi u8/44)^1.2`) and a brightness gain up to 2.1x, so every element reads as light lines pulled in. The top 140 px (top logo) is excluded. The gathered light dissolves over 16f (Sine In-Out from u8 30).
+- Gather (collapse to black, reversed): take the scene 7 frame minus the background as a signed delta, pull it toward (540, 570) by scale `s = 1 - cubic_inout(u8/44)`, with a 16-sample radial zoom blur whose length peaks mid-travel (`v = 1.6 sin(pi u8/44)^1.2`) and a brightness gain up to 2.1x, so every element reads as light lines pulled in. The top 140 px (top logo) is excluded. The gathered light dissolves over 16f (Sine In-Out from u8 30).
 - Logo build: 300 px glyph, colour `#E7E9EA`, grows Expo Out 34f from u8 20 at the landing point, with a blue glow burst (radius 190, blur 70, alpha 150) that peaks and decays by u8 90. Slow breathe: scale 1 + 0.012 sin, period 60f, runs to the last frame.
-- Grid ripple (#78): one cycle only. Dot grid at 54 px spacing, ring radius `30 + 820 quad_out(p)` over 56f from u8 44; dot alpha follows a Gaussian ring (width 85 px) with Sine In-Out falloff; dots displace 14 px radially and swell from r 1.2 to 3.8. Never repeat it.
-- Light sweep (#87): once in the whole video. 25 degree angle, 16f (u8 150 to 166), Quad In-Out, band width about 46 px Gaussian, **confined to the logo**: the highlight is added only to the glyph's pixels (clipped by its alpha), the mark dims 16% during the pass so the highlight reads, and the surrounding frame is not swept. (The first version swept edge to edge across the frame; the brief asked for it to stay inside the mark.)
-- #14 Final Hold is a held composition WITH motion: logo breathe plus top-logo drift. No fade, no dim, no dark end (see section 6). Full brightness to the last frame.
+- Grid ripple: one cycle only. Dot grid at 54 px spacing, ring radius `30 + 820 quad_out(p)` over 56f from u8 44; dot alpha follows a Gaussian ring (width 85 px) with Sine In-Out falloff; dots displace 14 px radially and swell from r 1.2 to 3.8. Never repeat it.
+- Light sweep: once in the whole video. 25 degree angle, 16f (u8 150 to 166), Quad In-Out, band width about 46 px Gaussian, **confined to the logo**: the highlight is added only to the glyph's pixels (clipped by its alpha), the mark dims 16% during the pass so the highlight reads, and the surrounding frame is not swept. (The first version swept edge to edge across the frame; the brief asked for it to stay inside the mark.)
+- Final hold is a held composition WITH motion: logo breathe plus top-logo drift. No fade, no dim, no dark end (see section 6). Full brightness to the last frame.
 
 ### 3.9 Title card (caption under the mark)
 - Line 1 (the brand statement, e.g. "This is <Product>."): Inter Display Bold, 64 px, near-white `(240, 242, 245)`, centre x 540, y 800, appears with the VO at f1746 (29.1 s).
@@ -256,7 +256,7 @@ Design notes: whooshes are band-passed noise with a moving centre frequency and 
 ## 6. Rules that came out of review notes
 1. The quality bar is a measured recreation of the Samsung idiom. Anything that reads flat or simple next to it is rejected. Use measured values and real shape morphs.
 2. Priority order: camera motion and word movement first, then background, then card/interface detail.
-3. Use the 20-curve library by name; name the curve on every beat.
+3. Use the 21-curve library by name; name the curve on every beat.
 4. Scene-by-scene approval. Do not change approved scene content. The transitions were approved as built, so do not alter them. New elements slot in without touching approved beats.
 5. Never restyle anything outside the request. When asked for one change, change only that, with the same timing and the same audio.
 6. Seams: shared boundary frames, no holds, no dead frames, verified by pixel-diff, numbers reported.
@@ -275,7 +275,7 @@ Design notes: whooshes are band-passed noise with a moving centre frequency and 
 - [ ] Frame count and duration right (1980 frames, 33.0 s here), 1080x1080, 60 fps; audio stream present and the same length.
 - [ ] Every scene seam decoded from the final mp4 and diffed, table included; no seam stands out against normal motion.
 - [ ] Scenes the user already approved are unchanged except for the requested change (diff the centre region against the last approved cut).
-- [ ] Every beat has a named curve; any curve outside the 20 is flagged (counter curve).
+- [ ] Every beat has a named curve; any curve outside the 21 is flagged (counter curve, quartic ramp, inverted Expo Out).
 - [ ] One ripple, one sweep (confined to the logo), one perspective tilt, top logo fixed.
 - [ ] Last frames: full brightness, no fade, breathe and drift still moving (check luminance of the last 2 s is flat).
 - [ ] Caption legible and appears with its VO line.

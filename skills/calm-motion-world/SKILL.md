@@ -9,6 +9,15 @@ Instead of changing scenes with a cut or a wipe, the character itself moves and 
 
 This file is the method. The two files in `references/` are the full-length originals: the Arabic edition, and an approved 60 s build with every beat, voice line and mix value. Read the build file when you need a worked example; read the Arabic file when the piece (or the client notes) are in Arabic.
 
+## Global rules
+
+- **Canvas and rate:** vertical 1080×1920 at 30 fps. Keep type inside a 76 px safe margin; corner elements bleed past the edge on purpose.
+- **Seams:** none by construction. One continuous world means a scene is never spliced to the next; the camera slides from cell to cell. Nothing is spliced, but the finished video is still checked: decode the delivered file and pixel-diff consecutive frames across each camera slide, then report the mean and max difference for every pair. A jump, a dead frame or a hold that only drifts is a failure.
+- **Motion:** every move uses a named easing curve (`eio`, `eob`, quintic, `easeOut`), never a bare linear tween. Two of the four are already in the house 21: `eio` is a cosine in-out (Sine In-Out) and `easeOut` is `1-(1-x)^3` (Cubic Out). The camera's fifth-power in-out is Quint In-Out. `eob` with a custom overshoot, such as 1.3, falls outside the 21 and must be flagged.
+- **The end:** no fade, no dim, no vignette. The picture stays bright to the last frame.
+- **Arabic:** text animates per word, never per letter. Per-letter movement is Latin-only.
+- **Audio:** nothing loud; sound effects stay clearly audible under the voice.
+
 ## Read this first: every value is editable
 
 Every number here is a starting point that happened to work together, not a law. What breaks a piece is a mismatch between values — a camera that finishes before the character, a caption louder than the key word, effects that bury the voice — not the values themselves. Change any number, then check the ones tied to it.
@@ -43,6 +52,8 @@ Keep these fixed or it stops being this style: one continuous world, one idea pe
 
 ## 1. The continuous world
 
+- Frame: 1080×1920 at 30 fps, one cell per scene. Type stays inside a 76 px safe margin; corner elements bleed past the edge on purpose.
+- There are no scene seams. Cells are painted one pixel past their boundary and the camera slides across them, so two scenes are never spliced and there is no last-frame/first-frame join to build. Verification still applies to the finished video: decode it and pixel-diff consecutive frames across every camera slide, then report the mean and max difference per pair, with no jump, dead frame or drift-only hold.
 - Draw each scene as a flat region the size of one frame; place regions side by side in a chain (down, right, down…) so movement does not repeat. The camera is a window sliding over the world.
 - One flat colour per region (or a continuous colour field computed from world x/y — see below). Draw every region one pixel bigger on each side so no hairline seams show.
 - Backgrounds should be continuous colour fields, not rectangles: blend regions with `weight = smoothstep((worldX - edge)/band + 0.5)`. A wide band (about 500 px) looks calm; a narrow band (under 250 px) looks like a smudge. Keep type and cut-outs in the flat parts.
@@ -135,7 +146,7 @@ Principle: each kind of event has its own sound and it stays the same every time
 - Disc/landing: soft low hit, fixed sine about 50–62 Hz with a quiet second harmonic, 0.7 s decay.
 - Path/ring/table ticks spread along the movement; pan small (-0.5 to 0.5).
 - Kashida stretch: a calm noise-only sound.
-- No sound whose pitch rises or falls, no vibrato, no stock whooshes/risers, no cloth or paper sounds. No separate sound for a scene change — the character's movement is the transition sound.
+- No sound whose pitch rises or falls, no vibrato, no stock whooshes/risers, no cloth or paper sounds. No separate sound for a scene change — the character's movement is the transition sound. The ban belongs to this calm sound world. The SaaS promo skill uses whooshes and risers on purpose, and the two sets are not mixed inside one video.
 - Voice is the anchor: about -16 dBFS RMS per phrase. Effects clear and forward in the gaps, about +3 dB over version one, peak around -8 dBFS. Dip only about 3.5 dB under speech with a smooth ~80 ms fade. Pad about -30 dBFS RMS, dipped another 6 dB under speech.
 - Measure the voice RMS against the effects peak per phrase. Save the numbers; do not trust ears alone.
 - Music bed: slow fixed sines (a minor-9 pad works), slow amplitude wobble, no pitch movement; dip about 55% for 0.5 s before each change; fade in 1.5 s; stop before the last second with a 1.2 s fade.
@@ -147,6 +158,8 @@ Principle: each kind of event has its own sound and it stays the same every time
 - Never speed the voice up to hit a length. The real speech sets the length; communicate the real length.
 - Trim about 50 ms before and 80 ms after, level every phrase to the same loudness, and measure each phrase's duration and speech start/end.
 - If a line is missing, ask for the line. Do not synthesize a substitute and hope.
+
+**The end of the piece.** Hold the last beat at full brightness: no fade to black, no dim, no vignette closing in, and no picture fade under the music. If the music has to stop, fade the audio only and keep the picture bright to the last frame.
 
 ## 11. Procedure, start to finish
 

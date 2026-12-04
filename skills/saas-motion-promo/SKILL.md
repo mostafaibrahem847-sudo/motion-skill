@@ -5,9 +5,18 @@ description: Build a continuous 1:1 motion-graphics promo for a SaaS or platform
 
 # SaaS promo: a reusable build skeleton
 
-A skeleton for a continuous motion-graphics promo of any SaaS product, extracted from a finished 33.0 s build (one Python renderer: PIL at 2× supersampling + ffmpeg; a separate audio script: numpy + ffmpeg). Every number below was approved in that build. Where a value is a judgment call, it says so.
+A skeleton for a continuous motion-graphics promo of any SaaS product, extracted from a finished 33.0 s build (one Python renderer: PIL at 2× supersampling + ffmpeg; a separate audio script: numpy + ffmpeg). Every number below was approved in that build. Where a value is a judgment call, it says so. The quality bar is a measured recreation of the Samsung idiom: measured values and real shape morphs, never adjectives.
 
 The complete guide — including every per-scene parameter, the full cue list and the original preference notes — is `references/full-build-guide.md`.
+
+## Global rules
+
+- **Canvas and rate:** 1:1 at 1080×1080, 60 fps constant.
+- **Seams:** the last frame of a scene is the first frame of the next, and the seam is verified by pixel-diff on decoded frames.
+- **Motion:** every move uses a named easing curve from the 21-curve library below; any curve outside it is flagged where it is used.
+- **The end:** no fade, no dim, no dark end. Logo, caption and background stay bright to the last frame.
+- **Arabic:** text animates per word, never per letter. Per-letter movement is Latin-only.
+- **Audio:** nothing loud; sound effects stay clearly audible under the voice.
 
 ## Scene archetypes (the skeleton)
 
@@ -64,11 +73,12 @@ Total 1980 frames = 33.0 s.
 
 ## Easing vocabulary
 
-The house 20-curve library: Linear, Sine In-Out, Quad In/Out/In-Out, Cubic In/Out/In-Out, Quart Out, Quint Out, Expo In/Out, Circ In/Out, Back In/Out/In-Out, Elastic Out, Bounce Out, Spring (Soft), Spring (Bouncy). The renderer implements the ones a build actually uses; for the reference build: `sine_inout`, `quad_in/out/inout`, `cubic_in/out/inout`, `quart_out`, `expo_in/out`, `back_out` (c1 = 1.70158), plus `counter_curve`.
+The house **21-curve** library (the old label said "20"; the list has 21 entries, so 21 is the count to use): Linear, Sine In-Out, Quad In/Out/In-Out, Cubic In/Out/In-Out, Quart Out, Quint Out, Expo In/Out, Circ In/Out, Back In/Out/In-Out, Elastic Out, Bounce Out, Spring (Soft), Spring (Bouncy). The renderer implements the ones a build actually uses; for the reference build: `sine_inout`, `quad_in/out/inout`, `cubic_in/out/inout`, `quart_out`, `expo_in/out`, `back_out` (c1 = 1.70158), plus `counter_curve`.
 
 Rules:
 - Name the curve on every beat in the report.
-- Flag any curve outside the 20. `counter_curve` is a measured monotone cubic (Fritsch–Carlson) and is not one of the 20 — flag it every time.
+- Flag any curve outside the 21. Two fall outside it and must be flagged wherever they are used: the **quartic ramp** (scene 7 orbit speed) and the **inverted Expo Out decay** (scene 7 beat pulse). A third curve, **smootherstep** (`t³(t(6t−15)+10)`), belongs to the card-montage skill's own library and is not used here. If a build borrows it for wash or mask transitions, flag it too.
+- `counter_curve` is a measured Samsung monotone cubic (Fritsch–Carlson) and is outside the 21 too. Flag it every time.
 - `bump(u)` = Sine In-Out up then down (0→1→0), for glow pulses.
 
 | Beat | Curve | Frames (60 fps) |
@@ -103,8 +113,8 @@ Rules:
 | S7 answer bubble → circle | Cubic In-Out | 30 |
 | S7 question bubble → face; avatar → satellite | Cubic In-Out | 28 (avatar +2f) |
 | S7 spark dots collapse | Cubic In-Out | 26, 10f stagger |
-| S7 beat pulse | inverted Expo Out decay | 30 per beat |
-| S7 orbit speed ramp | quartic ramp | u150–u230, to ~2.2× |
+| S7 beat pulse | inverted Expo Out decay (outside the 21) | 30 per beat |
+| S7 orbit speed ramp | quartic ramp (outside the 21) | u150–u230, to ~2.2× |
 | S8 gather / logo grows / ripple / sweep / title | Cubic In-Out / Expo Out / Quad Out + Sine In-Out / Quad In-Out / Expo Out | 44 / 34 / 56 / 16 / 18 |
 
 ## The techniques, scene by scene
@@ -117,7 +127,7 @@ Rules:
 - One perspective tilt in the whole video. One ripple cycle. One light sweep, confined to the logo.
 
 ### Scenes 1–2: type-on and the composer
-- Type-on: headline lands one letter per 2f from f12, each letter rising 8f (Quad Out), cursor blink.
+- Type-on: headline lands one letter per 2f from f12, each letter rising 8f (Quad Out), cursor blink. **Latin-only:** per-letter landing breaks the joining of Arabic or any connected script; for Arabic, reveal the whole word at once and never move the letters separately.
 - Composer: Expo Out arrival 26f from scale 0.92 and 40 px rise. Pieces assemble in order: avatar pop f188, settings row f194, divider draw-on f200, toolbar icons f206 (3f stagger, 6 icons), primary button f218.
 - Press: a dot travels f330–360 in an arc, press f362–368 scales the button to 0.95 (Quad Out), release (Back Out), confirmation chip pops f372, the card flies out f390 (28f to 3.45× full-frame coverage).
 
@@ -140,7 +150,7 @@ Rules:
 
 ### Scene 6: assistant chat
 - Dots → assistant spark mark (Cubic In-Out 34f, 12f stagger). Sent bubble in the accent colour, received bubble in the divider tone, 150 px side margins.
-- Question types at 2.4f per character from u = 40. Avatar pops with the first beat (Back Out 10f); typing dots (Sine In-Out, 4f stagger); answer lines rise word by word (Quart Out 10f, 2f stagger), 4 lines at u 136/154/172/190. One key word gets a soft bloom (accent glow, gaussian blur 24 px).
+- Question types at 2.4f per character from u = 40. Avatar pops with the first beat (Back Out 10f); typing dots (Sine In-Out, 4f stagger); answer lines rise word by word (Quart Out 10f, 2f stagger), 4 lines at u 136/154/172/190. One key word gets a soft bloom (accent glow, gaussian blur 24 px). **Latin-only:** typing per character is not safe for Arabic; type the word as a whole instead.
 - Use a licensed or self-drawn assistant mark; note trademarks.
 
 ### Scene 7: live room, orbiting faces, bars
@@ -156,7 +166,7 @@ Local clock `u8 = f - 1709`; `u8 = 0` is scene 7's last frame, rendered by scene
 - Grid ripple: one cycle only. 54 px dot grid, ring radius `30 + 820*quad_out(p)` over 56f from u8 44; dot alpha follows a gaussian ring (width 85 px) with Sine In-Out falloff; dots displace 14 px radially and swell r 1.2→3.8.
 - Light sweep: once in the video. 25°, 16f (u8 150–166), Quad In-Out, band ~46 px gaussian, **clipped to the logo's alpha**; dim the mark 16% during the pass so the highlight reads. Do not sweep the frame.
 - Final hold is a held composition **with motion**: logo breathe plus top-logo drift. No fade, no dim, no dark end — full brightness to the last frame.
-- Title card under the mark: line 1 (brand statement) Display Bold 64 px `(240,242,245)` at y 800, entering with the VO; line 2 (the promise) Regular 34 px `(176,190,205)` at y 868, entering on the VO's second sentence. Expo Out 18f, 14 px rise. No subtitle strip, no box. Re-time both from measured VO.
+- Title card under the mark: line 1 (brand statement) Display Bold 64 px `(240,242,245)` at y 800, entering with the VO; line 2 (the promise) Regular 34 px `(176,190,205)` at y 868, entering on the VO's second sentence. Both land in the reference at **29.1 s** (f1746) and **30.75 s** (f1845). Expo Out 18f, 14 px rise. No subtitle strip, no box. Re-time both from measured VO.
 
 ## Audio chain
 
@@ -166,6 +176,15 @@ Local clock `u8 = f - 1709`; `u8 = 0` is scene 7's last frame, rendered by scene
 - Tone: explanatory about the product — not a "download our app" ad.
 - Trim 0.15 s of leading silence, 10 ms fades at both ends, no overlap. Measure speech with `silencedetect` (-40 dB, 0.12 s) before choosing start times.
 - Reference-build starts (seconds): 0.30, 3.50, 7.60, 11.30, 16.00, 20.90, 24.80, 29.00 — re-derive from new scene starts and measured lengths.
+- Reference lines (one per scene; use for length and tone, write new ones for the new product):
+  1. "Every conversation starts with one thought."
+  2. "You write it, you publish it, and it is live in seconds."
+  3. "From there it spreads through feeds, topics, and communities."
+  4. "Within hours, it can reach millions of people, in every country."
+  5. "Then the replies start coming in. Real people, answering in real time."
+  6. "Ask a question, and the assistant answers it right inside the conversation."
+  7. "Step into a live room, and the conversation becomes voices."
+  8. "This is <Product>. Whatever is happening, it is happening here."
 
 ### Sound effects (synthesised in numpy, no samples)
 Cue per frame, `t = f/60`:
@@ -181,7 +200,7 @@ Cue per frame, `t = f/60`:
 | 7 | kick every 120 BPM beat (7); offbeat hat from beat 3; face/bar pops; riser into logo | 1509 + 30k; …; +34 + 3j and +24 + 3j; +150 |
 | 8 | inward falling whoosh; riser; logo impact; chime; shimmer; sweep shimmer + whoosh | 1709; +12; +40; +42; +46; 1859 (+2f) |
 
-Design notes: whooshes = band-passed noise with a moving centre and sine envelope; impacts = 45–135 Hz sine drop plus low-passed noise; chimes = inharmonic partials; shimmers = ~40 random high sine blips. Effects must be clearly audible, never buried, and **no whoosh where a clock tick reads better** (the scene 3 ring moment: ticks, not an airy swoosh).
+Design notes: whooshes = band-passed noise with a moving centre and sine envelope; impacts = 45–135 Hz sine drop plus low-passed noise; chimes = inharmonic partials; shimmers = ~40 random high sine blips. Effects must be clearly audible, never buried, and **no whoosh where a clock tick reads better** (the scene 3 ring moment: ticks, not an airy swoosh). Whooshes and risers are this skill's sound language. The calm-motion and card-montage skills ban them, so keep one sound language per video.
 
 ### Music
 - Measure tempo (onset-flux comb) and downbeat phase. The reference track was ~110 BPM; the picture beat is 120 BPM and approved, so the music was stretched with `atempo=1.0909091` (pitch preserved) and offset by 0.34 s so its beats land on scene 7's kick frames (f1509 and every 30f).
@@ -205,7 +224,7 @@ Design notes: whooshes = band-passed noise with a moving centre and sine envelop
 
 ## Hard-won rules
 
-1. The quality bar is a measured recreation, not a vibe. Anything that reads flat next to it is rejected. Use measured values and real shape morphs.
+1. The quality bar is a measured recreation of the Samsung idiom, not a vibe. Anything that reads flat next to it is rejected. Use measured values and real shape morphs.
 2. Priority: camera and word movement first, then background, then card detail.
 3. Use the named curve library; name the curve on every beat. Flag any curve outside it.
 4. Scene-by-scene approval. Never change approved scene content or transitions; new elements slot in without touching approved beats.
@@ -214,15 +233,16 @@ Design notes: whooshes = band-passed noise with a moving centre and sine envelop
 7. Hand-offs are shape-driven. Fades at hand-offs are banned. Internal dissolves are fine.
 8. One perspective tilt, one ripple cycle, one light sweep (in the last scene, inside the logo).
 9. No dim, no fade to black at the end. Logo, caption and background stay at full brightness; keep breathe and drift running so the final frames are never dead still.
-10. Do not create accounts on, or retry sign-ins to, the product's own site to screenshot it. Build from public tokens.
-11. Report real checkpoints, measured values, the seam table, immediate flags, and a realistic time estimate before starting.
+10. Nothing loud. The mix stays quiet: voice clear, music low and under the voice, effects clearly audible but never above the voice.
+11. Do not create accounts on, or retry sign-ins to, the product's own site to screenshot it. Build from public tokens.
+12. Report real checkpoints, measured values, the seam table, immediate flags, and a realistic time estimate before starting.
 
 ## Pre-send checklist
 
 - [ ] Frame count and duration right (e.g. 1980 frames, 33.0 s), 1080×1080, 60 fps; audio present and same length.
 - [ ] Every seam decoded from the final mp4 and diffed; no seam stands out against normal motion.
 - [ ] Approved scenes unchanged except the requested change (diff the centre region against the last approved cut).
-- [ ] Every beat has a named curve; curves outside the 20 flagged.
+- [ ] Every beat has a named curve; curves outside the 21 flagged.
 - [ ] One ripple, one sweep confined to the logo, one perspective tilt, top logo fixed.
 - [ ] Last frames: full brightness, no fade, breathe and drift still moving (luminance of the last 2 s flat).
 - [ ] Caption legible and timed to its VO line.

@@ -11,6 +11,15 @@ The two techniques the piece is built around are the **word merge** and the **do
 
 The complete 24-technique original, with per-technique values and failure modes, is `references/samsung-techniques-full.md`. Use this file to build; open the reference when you need a specific technique's numbers or its failure mode.
 
+## Global rules
+
+- **Canvas and rate:** 1:1 at 1080×1080, 60 fps constant.
+- **Seams:** none by construction. The piece is one continuous render and the beats overlap, so a scene is never spliced to the next.
+- **Motion:** every move uses a named easing curve from this piece's six-curve library, never a bare linear tween. The six curves (OUT, INOUT, SOFT, smoothstep, smootherstep, monotone cubic) are this skill's own set and sit outside the house 21-curve library, so flag them wherever they are used in a build that follows the 21-curve rule.
+- **The end:** no fade, no dim, no dark end. The logo and field stay bright to the last frame.
+- **Arabic:** text animates per word, never per letter. Per-letter movement is Latin-only.
+- **Audio:** nothing loud; sound effects stay clearly audible under the music.
+
 ## 1. What it builds
 
 One square spot, eight beats, one continuous flow:
@@ -33,6 +42,7 @@ The structure is one object changing shape. That is why it holds attention witho
 3. Ask for one still frame per beat before the full render. Fix the look while it is cheap.
 4. **Re-derive the timings.** Do not copy 12.633 s. A 30 s piece, a vertical frame or a slower brand needs its own contact frame, morph windows and holds — measured, then checked on decoded frames.
 5. Keep every beat's duration tied to its sound. If the merge runs 14 frames instead of 13, the collapse ticks and the glide move with it; otherwise picture and track drift and the piece feels dubbed.
+6. Sound follows the picture: each cue sits on the frame of its event, not on a music grid.
 
 The agent should arrive at the same feel with new content, not at a copy of the original.
 
@@ -65,7 +75,7 @@ At 60 fps with hairline strokes and 1 px card edges, drawing at final size gives
 
 **Timeline as data, not as code.** Drive the piece from one paused timeline. For each frame call `tl.seek(i/60, false)` and dump every animated value to a JSON row; the renderer reads row `i` and never evaluates an easing itself. Every parameter is then inspectable per frame, and the drawing code has no timing logic, so a beat can be retimed without touching geometry.
 
-**Easing library.** Pick six curves and never improvise another:
+**Easing library.** This piece uses its own six curves and never improvises another. They sit outside the house 21-curve library, so flag them wherever they are used in a build that follows the 21-curve rule:
 
 | Name | Definition | Use |
 |---|---|---|
@@ -199,7 +209,7 @@ fill  = base * (1 - a_art) + CARD_ART * a_art
 Full parameters and failure modes for each are in `references/samsung-techniques-full.md`. Values below are the ones that shipped.
 
 1. **Bottom glow field.** Blue gradient from the bottom edge, alpha 1.00→0 by 520 px, horizontal falloff `1 - 0.28*((x-0.5)*2)²`, breath `1 + 0.035*br` over 2.8 s. Render at quarter resolution. One directional light at an edge — never a vignette or radial spot behind type.
-2. **Baseline-rise letter reveal.** 37 ms stagger, 130 ms rise `power2.out`, offset 0.36 × font size below rest, colour grey 0.60/55% → ink/100%. A mask wipe reads as a transition effect, not type.
+2. **Baseline-rise letter reveal.** 37 ms stagger, 130 ms rise `power2.out`, offset 0.36 × font size below rest, colour grey 0.60/55% → ink/100%. A mask wipe reads as a transition effect, not type. **Latin-only:** this staggers individual glyphs; on Arabic or any joined script animate the whole word instead, because per-letter movement breaks letter joining.
 3. **Card constellation fly-in.** Start at 2.6× the final offset from centre, `power4.out` over 1.05 s, scale 0.92→1.00, 2-frame stagger, non-spatial entrance order (3,0,4,1,5,2,6,7). Card 0.215 of frame, radius 0.21 of card, very wide low-opacity shadow. Cards arriving at final size with a fade look placed, not thrown.
 4. **Ring orbit with camera push.** Orbit 105° over 2.1 s `sine.inOut`; camera `1 + 1.05*cam` over 1.3 s `power3.inOut`; radius 379; 8 slots at 45°; keep 45 px clear of the border; cards stay upright (a self-rotating ring reads as a turntable).
 5. **Wordmark lockup and soft-edge wipe.** Wordmark `expo.out` 0.6 s from scale 0.90; lockup shift `power2.inOut` 0.65 s; second word masked by a 110 px linear gradient at its leading edge. A hard-edge wipe shows a travelling bar; both words arriving at once loses the brand beat.
@@ -214,7 +224,7 @@ Full parameters and failure modes for each are in `references/samsung-techniques
 14. **Collapse and dark wash.** 0.38 s `power3.inOut`, 520→378 px. Wash through measured points to 15/255; ramp it, never switch it (a one-frame vanish of surrounding cards was caught on a frame check).
 15. **Blue line reveal.** Glyphs rise 0.16 × size; glow = gaussian blur 26 on the text alpha at 55% opacity, #0066FF; line fitted to 737 px. A blurred full-opacity copy reads as a drop shadow.
 16. **Pixel mosaic logo.** 14 px blocks, per-block random threshold, palette colours blending to #F5F5F7, `u*2.3 - 0.1` threshold, blocks all filled from u = 0.75. Scan-order reveal reads as a printer.
-17. **Tonal sound only.** Sine/partial stacks with fast decays, no noise whooshes (filtered noise moving across the field reads as suction). Music duck 2 dB, not 5. Peak under -1.0 dBFS.
+17. **Tonal sound only.** Sine/partial stacks with fast decays, no noise whooshes (filtered noise moving across the field reads as suction). Music duck 2 dB, not 5. Peak under -1.0 dBFS. Effects stay clearly audible under the music, and nothing is loud. These bans belong to this piece's tonal style. The SaaS promo skill uses synthesised whooshes and risers by design, and the two cue vocabularies are not mixed inside one video.
 18. **Locked-master editing.** Composite one changed beat over the approved file: copy clean packets for the head, render only the window, encode the segment with identical x264 settings, join with the mp4 concat demuxer, mux original audio by copy, then prove with `framemd5` that only the window differs. Never raw-concatenate H.264 pieces.
 
 ## 8. Checks that catch a bad frame

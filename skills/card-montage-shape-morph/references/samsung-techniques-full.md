@@ -235,6 +235,8 @@ The baseline path is what makes the word feel like it is being lifted out of fra
 
 **Failure mode.** A mask wipe left to right. It was the first attempt and it was rejected on sight: it reads as a reveal effect, not as type.
 
+**Arabic guard (house addition, not part of the original Samsung measurements).** This is Latin-only. Staggering individual glyphs breaks the joining of Arabic or any connected script; for Arabic, animate the whole word at once (or stretch it with kashida) and never move the letters separately.
+
 **What to change.** The 37 ms stagger, the 130 ms rise, the font and the copy. Keep the rise from behind a mask.
 
 ### 03. Card constellation fly-in
