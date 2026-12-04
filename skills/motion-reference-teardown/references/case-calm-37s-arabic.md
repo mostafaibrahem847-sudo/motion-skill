@@ -116,5 +116,5 @@ Message: "how to make a motion graphics video", and that you have experience and
 
 Sound for this cut (SFX only, no voice): soft tick on each text reveal, airy whoosh (3-10 kHz burst, 0.3 s) on each wipe/pan, soft sine rise on the stretch matching the counter, small tick per table row, low pad at -30 dBFS under everything, a tail past the last frame. Keep loudness steady at about -18 dBFS to match the calm feel.
 
-Open decisions: (1) cursor style: plug-character with cable, or our plain dot; (2) the wording of beat 5 and 9 (his real skills and years of experience); (3) the end line.
+Open decisions: (1) cursor style: plug-character with cable, or our plain dot; (2) the wording of beat 5 and 9 (the real skills and years of experience); (3) the end line.
 Nothing has been built.

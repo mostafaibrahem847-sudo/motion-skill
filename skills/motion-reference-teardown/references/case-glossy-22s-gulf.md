@@ -77,16 +77,16 @@ Almost the entire frame is neutral dark. Colour is only on one word or one objec
 6. Blur-in and edge slides with easing. No bounce, no shake, no glitch.
 7. Price drop built as a story: strike, blur-in, grow, hourglass, underline.
 
-## 10. What to take into his 30 s piece, and what clashes
+## 10. What to take into a calm 30 s piece, and what clashes
 ### Steal (three things, plus one)
 1. **Ring burst on entry** (ring pulse plus a few radial ticks when the M or a card appears). Where: beat 2 (M becomes a card) and beat 11 (the M ball lands). Fits the cream/burgundy/teal grammar if drawn as thin lines at low opacity in cream on burgundy.
-2. **Caption over key word, with blur-in then sharpen.** Small caption, then one big word, always two tiers. Where: beats 3, 5, 7, 9 (all lines in the script). It replaces busy text and matches his short-lines rule.
+2. **Caption over key word, with blur-in then sharpen.** Small caption, then one big word, always two tiers. Where: beats 3, 5, 7, 9 (all lines in the script). It replaces busy text and matches the short-lines rule.
 3. **Strike-and-replace with counter/underline** (75$ crossed out, 25$ blurs in, underline drawn under one word). Where: beat 9 (hours table). Cross out "ساعات يدوي" and blur in the saved hours, then underline one word. This is the best way to land "experience saves time" without a price.
 4. **Always-alive background**: a very slow drift on the grid (2-3 px per second) so holds never freeze. Where: all hold frames. Keeps it calm and premium.
 
 ### Do not take (clashes)
-- The dark charcoal field with orange and green accents. It clashes with cream/burgundy/teal. Keep his palette. Only borrow the single-accent discipline.
-- Glossy 3D objects (chrome 0, % tumbling, chess knight, black glass icon). They break the calm flat grammar and his "non-3D" instruction.
+- The dark charcoal field with orange and green accents. It clashes with cream/burgundy/teal. Keep the calm piece's palette. Only borrow the single-accent discipline.
+- Glossy 3D objects (chrome 0, % tumbling, chess knight, black glass icon). They break the calm flat grammar and the "non-3D" instruction.
 - Price, discount and CTA structure ("الحق عليه"), and the cursor selection box. The M is the character, so no mouse cursor.
-- Fast cut rate (a new scene about every 1.9 s with no holds). His piece needs the 0.5-3 s holds of reference 1.
+- Fast cut rate (a new scene about every 1.9 s with no holds). A calm piece needs the 0.5-3 s holds of reference 1.
 - No full-canvas pans in this one. Keep pans from reference 1.
