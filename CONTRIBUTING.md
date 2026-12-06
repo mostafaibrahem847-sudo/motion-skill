@@ -1,41 +1,54 @@
-# Contributing to Motion skill
+# Contributing to Motion Skill
 
-Thanks for considering a contribution. This project is a collection of plain-Markdown skills (`SKILL.md` + `references/`) for AI coding agents (Codex, Claude Code, and similar). There is no build step and no runtime dependency — contributions are mostly writing/editing Markdown carefully.
+This repo is a library of motion-graphics technique records packaged as agent skills. Each skill is plain Markdown: a short `SKILL.md` operating guide plus a `references/` folder holding the long-form source record. There is no build step and no runtime dependency — contributions are mostly careful writing, and sometimes careful measurement.
 
 ## Ways to contribute
 
-- **Fix or improve a skill's `SKILL.md`** — clearer workflow steps, missing edge cases, better rules.
-- **Add or correct a reference file** (`references/*.md`) — a new mockup pattern, a corrected prompt pattern, a documented failure case.
-- **Propose a new reference-library entry** (in `skills/shared-references/`) — see the rules below; this is the most sensitive category.
-- **Report a bug in the workflow** — a skill that gives bad instructions, a broken relative link between skills, a prompt pattern that reliably produces bad output.
-- **Improve the docs** — `README.md`, `AGENTS.md`, `CLAUDE.md`, or this file.
+- **Fix a skill's `SKILL.md`** — a step that is ambiguous, a missing edge case, a coupling between values that isn't stated.
+- **Add or correct a reference file** (`references/*.md`) — a fuller technique record, a corrected frame table, a case study that was actually measured.
+- **Add a new skill** — a technique that doesn't fit the existing four. Open an issue first; a new skill has to earn its place.
+- **Report a wrong number** — a frame count, an fps, a duration, a type scale, an easing value that doesn't match the piece.
+- **Improve the docs** — `README.md`, the tree listing, this file.
 
 ## Before you open a pull request
 
-1. **Open an issue first** for anything beyond a small typo fix, so the change can be discussed before work is done on it.
-2. **Keep the skill folder structure intact.** Every skill folder needs a `SKILL.md` with valid frontmatter (`name`, `description`, at minimum). Sub-skills reference each other and `shared-references/` by relative path (`../brand-identity`, `../shared-references`) — don't rename or move a skill folder without updating every file that links to it.
-3. **Test your change against a real (or fake-client) brand project** before submitting — run the skill as instructed and confirm the output still makes sense end to end.
+1. **Open an issue first** for anything beyond a typo, so the change can be discussed before the work is done.
+2. **Keep the structure intact.** Each skill folder needs a `SKILL.md` with valid frontmatter (`name`, `description` at minimum) and its `references/` folder. Skills reference each other and their own references by relative path — if you rename or move a folder, update every file that links to it, starting with the table in `README.md`.
+3. **Frontmatter descriptions are the trigger.** The `description` in `SKILL.md` is what an agent reads to decide whether to load the skill. Changing it changes when the skill fires, so keep it accurate about what the skill covers and when to use it.
 
-## Adding to the reference libraries
+## The two rules that matter most
 
-The `skills/shared-references/` libraries (global brand references, Arabic-market references, logo references) are curated, not a dumping ground. Before adding an entry:
+- **A technique is only documented here if it actually rendered.** Every value in these files came from a piece that was built and then checked on decoded frames. If you add a technique, include the values that shipped and say which ones were set by eye.
+- **Study method, never copy output.** Do not submit assets, logos, wordmarks, prompts or copy that reproduce another brand's identity. Reference brands can be named as the idiom being studied; their visual identity is not redistributable.
 
-- Link directly to the real project page (Behance, Dribbble, the brand's own site) — not a search result, a thumbnail, or a secondhand screenshot.
-- Confirm you (or the agent reviewing the PR) can actually open and visually inspect the images at that link — a dead link or a login-walled page doesn't qualify.
-- Note the market/sector and whether the project is a shipped brand or a concept/portfolio piece — label uncertainty honestly rather than guessing.
-- **Never submit an entry, example, or prompt that reproduces another brand's actual logo, wordmark, color system, or distinctive visual device as if it were original work.** References exist to study method, not to copy output. See `skills/shared-references/research-reference-standard.md` for the full standard this project already follows.
+## How to measure before you write
 
-Significant additions or removals to the canonical libraries (keeping the global library at 60 entries, the Arabic-market library at 50 entries) should be proposed as a report in the PR description for the maintainer to review — not pushed directly.
+Numbers in this repo are measurements, not impressions. The `motion-reference-teardown` skill documents the workflow; in short:
+
+```bash
+ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate \
+        -of default=nw=1 clip.mp4
+ffmpeg -i clip.mp4 -vf "fps=1,scale=480:-1,tile=6x5" -frames:v 1 sheet.png
+```
+
+Then:
+
+- **State the fps per document.** Frame numbers are 1-based unless the file says otherwise; time in seconds is `frame / fps`. Say when a teardown decoded with `-start_number 0`.
+- **Label approximations as approximate.** A value set by eye is "approximate"; a value read off a decoded frame is measured.
+- **State uncertainty instead of hiding it.** Where a beat boundary is accurate only to a few frames, or a mono mix cannot prove an attribution, write that down. A confident wrong number is worse than a stated range.
+- **Express type and layout as a share of frame height**, not pixels, so the spec survives a different canvas.
 
 ## Style for `SKILL.md` and reference files
 
-- Write instructions as direct, actionable rules an agent can follow — not vague advice.
-- Where a rule exists because of an observed failure (a specific prompt that produced bad output), say so briefly — it helps future contributors understand why the rule is there instead of "softening" it away later.
-- Keep frontmatter (`name`, `description`, `argument-hint`, `metadata`) consistent with the existing skills' format.
+- Write rules an agent can execute, not advice it can interpret. "Hold the camera on the character until the turn completes" beats "keep it smooth".
+- Where a rule exists because of an observed failure — a value that broke the seam, a morph that read as a pop — say so briefly, so the rule doesn't get softened away later.
+- Keep frontmatter (`name`, `description`) in the same format as the existing skills.
+- In `SKILL.md`, keep the operating guide short and move the long record to `references/`. Nothing has been trimmed from this repo to make skills shorter; the split is intent, not compression.
+- Say which values are coupled. A reader should be able to change one number without silently breaking the piece.
 
-## Reporting a security or privacy concern
+## Review
 
-Don't open a public issue for anything sensitive — see `SECURITY.md`.
+A PR is ready when a reader with the reference file can rebuild the piece and land on the same frames. Reviewers will check the numbers against the source, not the prose against taste.
 
 ## Code of Conduct
 
