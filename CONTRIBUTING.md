@@ -1,4 +1,4 @@
-# Contributing to Branding Skills
+# Contributing to Motion skill
 
 Thanks for considering a contribution. This project is a collection of plain-Markdown skills (`SKILL.md` + `references/`) for AI coding agents (Codex, Claude Code, and similar). There is no build step and no runtime dependency — contributions are mostly writing/editing Markdown carefully.
 
